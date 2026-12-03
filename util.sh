@@ -41,6 +41,12 @@ function python_template {
     echo "    inp = [x for x in file.read().split(\"\n\")]" >> $2
 }
 
+function run_solution {
+    day=$1
+    part=$2
+    python3 $(day_folder $day)/pt$part.py
+}
+
 if [ $# -lt 2 ]; then
     usage_text
     exit 1
@@ -80,12 +86,12 @@ if [ "$1" == "run" ]; then
     if day_exists $day; then
         if [ $part -eq -1 ] || [ $part -eq 1 ]; then
             echo "Running solution for day $day, part 1"
-            python3 $(day_folder $day)/pt1.py
+            run $day 1
         fi
 
         if [ $part -eq -1 ] || [ $part -eq 2 ]; then
             echo "Running solution for day $day, part 2"
-            python3 $(day_folder $day)/pt2.py
+            run $day 2
         fi
 
         exit 0

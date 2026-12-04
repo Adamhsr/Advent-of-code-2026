@@ -154,7 +154,7 @@ if [ $# -gt 4 ] || [ $# -lt 3 ]; then
 }
 
 function command_create {
-    if [ $# -ne 1 ]; then
+    if [ $# -ne 2 ]; then
         usage_text
         return 1
     fi
@@ -202,7 +202,7 @@ function run_a_command {
             fi 
             ;;
         "create")
-        if command_cretea $@; then
+        if command_create $@; then
                 exit 0
             else
                 exit 1

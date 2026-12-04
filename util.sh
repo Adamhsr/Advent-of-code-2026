@@ -2,10 +2,19 @@
 
 # usage_text =>
 function usage_text {
-    echo "Usage:"
-    echo "  $program_name run <day> [part]: Run the specified day and part."
-    echo "  $program_name time <day> <part> [iterations]: Time the specified day and part."
-    echo "  $program_name create <day>: Create a new day directory with template files."
+    if "$REPL"; then
+        echo "Commands:"
+        echo "  run <day> [part]: Run the specified day and part."
+        echo "  time <day> <part> [iterations]: Time the specified day and part."
+        echo "  create <day>: Create a new day directory with template files."
+        echo "  exit: stop the Read Execute Print Loop and quit."
+    else
+        echo "Usage:"
+        echo "  $program_name run <day> [part]: Run the specified day and part."
+        echo "  $program_name time <day> <part> [iterations]: Time the specified day and part."
+        echo "  $program_name create <day>: Create a new day directory with template files."
+        echo "  $program_name repl: start the Read Execute Print Loop."
+    fi
 }
 
 # format_day <day> => bool
@@ -183,39 +192,67 @@ function command_create {
 function run_a_command {
     if [ $# -lt 1 ]; then
         usage_text
-        exit 1
+        return 1
     fi
 
     case "$1" in
         "run")
         if command_run $@; then
-                exit 0
+                return 0
             else
-                exit 1
+                return 1
             fi 
             ;;
         "time")
         if command_time $@; then
-                exit 0
+                return 0
             else
-                exit 1
+                return 1
             fi 
             ;;
         "create")
         if command_create $@; then
-                exit 0
+                return 0
             else
-                exit 1
+                return 1
             fi 
             ;;
         *)
             usage_text
-            exit 1
+            return 1
     esac
 }
 
+function command_repl {
+    REPL=true
+    last_input=""
+    while true; do
+        echo -n " > "
+        IFS=" "
+        read -ra input_arr
+
+        if [ "" == "${input_arr[0]}" ]; then
+            input_arr=("${last_input[@]}")
+        else
+            last_input=("${input_arr[@]}")
+        fi
+
+        if [ "${#input_arr[@]}" -eq 1 ] && [ "${input_arr[0]}" == "exit" ]; then
+            return 1;
+        else
+            run_a_command "${input_arr[@]}"
+        fi
+    done
+}
+
 program_name=$(basename $0)
+REPL=false
 
-run_a_command "$@"
-
-        
+if [ $# -lt 1 ] || ([ $# -gt 1 ] && [ "$1" == "repl" ]); then
+    usage_text
+    exit 1
+elif [ "$1" == "repl" ]; then
+    command_repl
+else
+    run_a_command "$@"
+fi

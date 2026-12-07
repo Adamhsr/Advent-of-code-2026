@@ -1,10 +1,10 @@
 from re import split
 
 with open('./Day_07/input.txt', 'r') as file:
-    directions = {x.split(" is ")[0]: x.split(" is ")[1] for x in file.read().split("\n")}
+    directions: dict[str, str] = {x.split(" is ")[0]: x.split(" is ")[1] for x in file.read().split("\n")}
 
-def locate(marker):
-    direction = directions.get(marker)
+def locate(marker: str) -> tuple[int, int]:
+    direction: str = directions[marker]
 
     match split(" |,", direction):
         case ["at", x, y]:
@@ -18,4 +18,4 @@ def locate(marker):
             return ((marker_a_location[0] + marker_b_location[0]) // 2, (marker_a_location[1] + marker_b_location[1]) // 2)
 
 location = locate("SHOVEL")
-print(location[0], location[1], sep=",")
+print(f"{location[0]},{location[1]}")
